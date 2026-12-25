@@ -10,6 +10,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
     trace: "retain-on-failure",
+    deviceScaleFactor: 1.5,
     ...(process.env.CI ? {} : { channel: "chrome" }),
   },
   webServer: {

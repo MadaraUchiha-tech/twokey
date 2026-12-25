@@ -1,0 +1,58 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions: { contents: read }
+
+env:
+  TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres: &postgres
+        image: postgres:18-alpine
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx prettier --check .
+      - run: npx next typegen && npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+
+  browser:
+    runs-on: ubuntu-latest
+    services: { postgres: *postgres }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with: { name: playwright, path: test-results/ }
+
+  races:
+    runs-on: ubuntu-latest
+    services: { postgres: *postgres }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: pip install git+https://github.com/MadaraUchiha-tech/doublebook
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:races

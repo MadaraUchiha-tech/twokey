@@ -66,6 +66,7 @@ a {
 code,
 pre,
 .mono {
+  font-variant-ligatures: none;
   font-family: var(--mono), ui-monospace, monospace;
   font-size: 0.9em;
 }
@@ -259,6 +260,7 @@ section + section {
   color: var(--soft);
 }
 .args dd {
+  font-variant-ligatures: none;
   font-family: var(--mono), monospace;
   font-size: 15px;
   white-space: pre-wrap;
@@ -466,7 +468,7 @@ td.hot {
 }
 .rule .top {
   display: grid;
-  grid-template-columns: 2fr 2fr 1.3fr auto;
+  grid-template-columns: 2.1fr 1.9fr 170px auto;
   gap: 12px;
   align-items: end;
 }
@@ -558,7 +560,7 @@ td.hot {
 }
 @media (prefers-reduced-motion: no-preference) {
   .map .line li {
-    animation: arrive 0.35s both;
+    animation: arrive 0.35s backwards;
     animation-delay: calc(var(--n) * 0.16s);
   }
   @keyframes arrive {
